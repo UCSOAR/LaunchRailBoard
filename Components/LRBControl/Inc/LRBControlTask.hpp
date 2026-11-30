@@ -33,6 +33,13 @@ constexpr uint16_t LRB_FLIGHT_TASK_BOOTUP_TELE_CYCLES = 20;
 /************************************
  * CLASS DEFINITIONS
  ************************************/
+/**
+ * @brief Converts flight-state requests into LRB system-state messages.
+ *
+ * The task tracks the initial boot-state reports and queues each state through
+ * CANBusTask. It must be initialized separately; run_main() does not currently
+ * start it.
+ */
 class LRBControlTask : public Task
 {
 public:
@@ -41,15 +48,20 @@ public:
         return inst;
     }
 
+    /** @brief Creates and starts the LRB control task. */
     void InitTask();
 
 protected:
+    /** @brief Static FreeRTOS entry point forwarding to the singleton instance. */
     static void RunTask(void* pvParams) { LRBControlTask::Inst().Run(pvParams); } // Static Task Interface, passes control to the instance Run();
 
+    /** @brief Waits for flight-state requests and handles them. */
     void Run(void * pvParams); // Main run code
 
+    /** @brief Dispatches a command received on the control-task queue. */
     void HandleCommand(Command& cm);
 
+    /** @brief Queues the current startup or normal-operation state. */
     void SendRocketState();
 
 private:

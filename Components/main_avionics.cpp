@@ -27,6 +27,12 @@ namespace Driver
  * @brief Main function interface, called inside main.cpp before os
  * initialization takes place.
  */
+/**
+ * @brief Creates the LRB application tasks and starts the RTOS scheduler.
+ *
+ * This function runs before the scheduler. Task initialization creates the
+ * task entries; osKernelStart() then transfers execution to the scheduler.
+ */
 void run_main()
 {
   // Init Tasks
