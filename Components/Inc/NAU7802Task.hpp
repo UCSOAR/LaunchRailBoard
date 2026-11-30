@@ -36,6 +36,13 @@ enum NAUTASK_COMMANDS {
 };
 
 /* Class ------------------------------------------------------------------*/
+/**
+ * @brief Polls and controls the board's NAU7802 load-cell ADC.
+ *
+ * The task samples over I2C, applies an exponential moving average, supports
+ * two-point calibration and tare, and can send calibrated mass through
+ * CANBusTask. Its command queue also accepts sensor and logging controls.
+ */
 class NAU7802Task : public Task
 {
 public:
@@ -44,19 +51,41 @@ public:
         return inst;
     }
 
+    /** @brief Creates and starts the NAU7802 task. */
     void InitTask();
+
+    /**
+     * @brief Enables or suspends periodic sensor sampling.
+     * @param enabled True to resume sampling; false to suspend it.
+     */
     void SetTaskActive(bool enabled);
+
+    /** @brief Toggles periodic sampling. */
     void ToggleTaskActive();
+
+    /**
+     * @brief Enables or disables calibrated sample logging and telemetry.
+     * @param enabled True to log and transmit calibrated mass samples.
+     */
     void SetLoggingEnabled(bool enabled);
+
+    /** @brief Reports whether periodic sensor sampling is enabled. */
     bool IsTaskActive() const { return _enableReading; }
+
+    /** @brief Prints sensor readiness, calibration, tare, and ADC settings. */
     void PrintStatus();
+
+    /** @brief Prints whether a conversion is currently available. */
     void PrintDrdy();
 
 protected:
+    /** @brief Static FreeRTOS entry point forwarding to the singleton instance. */
     static void RunTask(void* pvParams) { NAU7802Task::Inst().Run(pvParams); }
 
+    /** @brief Initializes the ADC and services periodic samples and commands. */
     void Run(void* pvParams);
 
+    /** @brief Handles sampling, calibration, tare, and logging commands. */
     void HandleCommand(Command& cm);
 
 private:

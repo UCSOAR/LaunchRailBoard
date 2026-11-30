@@ -22,7 +22,14 @@
  * ------------------------------------------------------------------*/
 /* These functions act as our program's 'main' and any functions inside
  * CubeIDE's main --*/
+/**
+ * @brief Initializes the LRB application tasks and starts the scheduler.
+ *
+ * Called through run_interface() from the CubeIDE-generated main().
+ */
 void run_main();
+
+/** @brief Compatibility hook for the CubeIDE default task integration. */
 void run_StartDefaultTask();
 
 /* Global Functions

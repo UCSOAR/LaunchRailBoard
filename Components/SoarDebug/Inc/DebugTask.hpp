@@ -21,6 +21,13 @@ enum DEBUG_TASK_COMMANDS {
 constexpr uint16_t DEBUG_RX_BUFFER_SZ_BYTES = 32;
 
 /* Class ------------------------------------------------------------------*/
+/**
+ * @brief Receives and dispatches text commands from the debug UART.
+ *
+ * USART2 input is collected by interrupt and processed by the task after a
+ * carriage-return terminator. Sensor and communications commands are forwarded
+ * to their owning tasks.
+ */
 class DebugTask : public Task, public UARTReceiverBase {
  public:
   static DebugTask& Inst() {
@@ -28,25 +35,44 @@ class DebugTask : public Task, public UARTReceiverBase {
     return inst;
   }
 
+  /** @brief Creates and starts the debug-console task. */
   void InitTask();
 
   // Interrupt receive callback
+  /**
+   * @brief Appends a received UART byte and notifies the task on message end.
+   * @param errors UART error flags supplied by the receiver driver.
+   */
   void InterruptRxData(uint8_t errors);
 
  protected:
+  /** @brief Static FreeRTOS entry point forwarding to the singleton instance. */
   static void RunTask(void* pvParams) {
     DebugTask::Inst().Run(pvParams);
   }  // Static Task Interface, passes control to the instance Run();
 
+  /** @brief Waits for completed console input and dispatches each command. */
   void Run(void* pvParams);  // Main run code
 
   void ConfigureUART();
+
+  /**
+   * @brief Parses a console command and sends the corresponding task command.
+   * @param msg Null-terminated command string.
+   */
   void HandleDebugMessage(const char* msg);
   // void HandleCommand(Command& cm);
 
+  /** @brief Arms interrupt-driven reception for the next UART character. */
   bool ReceiveData();
 
   // Helper functions
+  /**
+   * @brief Parses the integer suffix of a command string.
+   * @param msg Null-terminated input string.
+   * @param identifierLen Number of leading identifier characters to skip.
+   * @return Parsed value, or ERRVAL when the suffix is missing or invalid.
+   */
   static int32_t ExtractIntParameter(const char* msg, uint16_t identifierLen);
 
   // Member variables

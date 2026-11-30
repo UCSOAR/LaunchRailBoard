@@ -1,0 +1,78 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="1010" viewBox="0 0 1100 1010" role="img" aria-labelledby="title description">
+  <title id="title">Launch Rail Board firmware startup flow</title>
+  <desc id="description">The generated main function initializes the board, creates the default task, calls run_interface into main_avionics run_main, which creates application tasks and starts the scheduler. The scheduler then runs the default and application tasks.</desc>
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#64748b"/>
+    </marker>
+    <marker id="arrow-blue" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#2563eb"/>
+    </marker>
+    <style>
+      .title { font: 700 27px system-ui, sans-serif; fill: #0f172a; }
+      .subtitle { font: 14px system-ui, sans-serif; fill: #475569; }
+      .box { fill: #ffffff; stroke: #cbd5e1; stroke-width: 2; }
+      .blue { fill: #eff6ff; stroke: #60a5fa; }
+      .teal { fill: #f0fdfa; stroke: #2dd4bf; }
+      .violet { fill: #f5f3ff; stroke: #a78bfa; }
+      .green { fill: #f0fdf4; stroke: #4ade80; }
+      .heading { font: 700 17px system-ui, sans-serif; fill: #0f172a; }
+      .body { font: 14px system-ui, sans-serif; fill: #334155; }
+      .small { font: 12px system-ui, sans-serif; fill: #475569; }
+      .arrow { fill: none; stroke: #64748b; stroke-width: 2.5; marker-end: url(#arrow); }
+      .arrow-blue { fill: none; stroke: #2563eb; stroke-width: 2.5; marker-end: url(#arrow-blue); }
+      .dashed { stroke-dasharray: 6 5; }
+    </style>
+  </defs>
+
+  <rect width="1100" height="1010" rx="18" fill="#f8fafc"/>
+  <text x="550" y="46" text-anchor="middle" class="title">LRB firmware startup</text>
+  <text x="550" y="72" text-anchor="middle" class="subtitle">Generated startup enters application setup before the RTOS scheduler begins</text>
+
+  <rect x="60" y="105" width="440" height="90" rx="13" class="box blue"/>
+  <text x="280" y="139" text-anchor="middle" class="heading">MCU reset → main()</text>
+  <text x="280" y="166" text-anchor="middle" class="body">HAL, clock, and board peripherals initialized</text>
+  <path d="M280 195 V230" class="arrow"/>
+
+  <rect x="60" y="235" width="440" height="105" rx="13" class="box"/>
+  <text x="280" y="270" text-anchor="middle" class="heading">Create defaultTask</text>
+  <text x="280" y="297" text-anchor="middle" class="body">StartDefaultTask() is created, but has not run yet</text>
+  <text x="280" y="320" text-anchor="middle" class="small">It starts only after the scheduler is launched.</text>
+  <path d="M280 340 V375" class="arrow"/>
+
+  <rect x="60" y="380" width="440" height="90" rx="13" class="box"/>
+  <text x="280" y="414" text-anchor="middle" class="heading">run_interface()</text>
+  <text x="280" y="441" text-anchor="middle" class="body">CubeIDE-to-application bridge → run_main()</text>
+  <path d="M280 470 V505" class="arrow"/>
+
+  <rect x="60" y="510" width="440" height="125" rx="13" class="box teal"/>
+  <text x="280" y="544" text-anchor="middle" class="heading">Components/main_avionics.cpp · run_main()</text>
+  <text x="280" y="573" text-anchor="middle" class="body">Creates CubeTask, DebugTask, CANBusTask,</text>
+  <text x="280" y="596" text-anchor="middle" class="body">and NAU7802Task</text>
+  <text x="280" y="619" text-anchor="middle" class="small">ProfilerTask is conditional on runtime-stat settings.</text>
+  <path d="M280 635 V675" class="arrow"/>
+
+  <rect x="60" y="680" width="440" height="90" rx="13" class="box violet"/>
+  <text x="280" y="714" text-anchor="middle" class="heading">osKernelStart()</text>
+  <text x="280" y="741" text-anchor="middle" class="body">run_main() starts the RTOS scheduler</text>
+  <path d="M500 725 H620" class="arrow-blue"/>
+
+  <rect x="625" y="680" width="415" height="90" rx="13" class="box blue"/>
+  <text x="832" y="714" text-anchor="middle" class="heading">FreeRTOS scheduler</text>
+  <text x="832" y="741" text-anchor="middle" class="body">Begins dispatching all created tasks</text>
+
+  <path d="M832 770 V820 H600 V855" class="arrow-blue"/>
+  <path d="M832 820 H880 V855" class="arrow-blue"/>
+
+  <rect x="475" y="860" width="250" height="100" rx="13" class="box green"/>
+  <text x="600" y="894" text-anchor="middle" class="heading">Application tasks</text>
+  <text x="600" y="921" text-anchor="middle" class="body">Cube · Debug · CANBus · NAU7802</text>
+  <text x="600" y="944" text-anchor="middle" class="small">Run their task loops and process queues.</text>
+
+  <rect x="755" y="860" width="250" height="100" rx="13" class="box"/>
+  <text x="880" y="894" text-anchor="middle" class="heading">defaultTask</text>
+  <text x="880" y="921" text-anchor="middle" class="body">StartDefaultTask() loop</text>
+  <text x="880" y="944" text-anchor="middle" class="small">Delays for 1 ms each iteration.</text>
+
+  <text x="550" y="990" text-anchor="middle" class="small">Task details: Components/main_avionics.cpp and each task implementation in Components/</text>
+</svg>

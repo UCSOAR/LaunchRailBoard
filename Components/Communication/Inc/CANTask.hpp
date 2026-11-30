@@ -1,3 +1,11 @@
+/**
+ * @file CANTask.hpp
+ * @brief LRB communications task and telemetry transmit interface.
+ *
+ * USART3/RS485 is the active transport and frames EmbeddedProto payloads with
+ * a message ID, CRC16, and COBS. The optional FDCAN backend is currently a
+ * stub behind CANBUS_USE_FDCAN.
+ */
 /*
  * CANTask.hpp
  *
@@ -56,6 +64,7 @@ enum class CANBusTxType : uint8_t {
     SYSTEM_STATE
 };
 
+/** @brief Fixed-size telemetry or system-state item queued for transmission. */
 struct CANBusTxMsg {
     CANBusTxType type;
     int32_t val1; // LOAD_CELL: nos1_mass (g) | TEMPERATURE: tc1 (C) | SYSTEM_STATE: sys_state
@@ -65,6 +74,13 @@ struct CANBusTxMsg {
 /************************************
  * CLASS DEFINITIONS
  ************************************/
+/**
+ * @brief Owns LRB RS485 reception and queued telemetry transmission.
+ *
+ * The task receives UART bytes through its interrupt callback, processes
+ * complete frames in task context, and serializes outbound messages from a
+ * FreeRTOS queue.
+ */
 class CANBusTask : public Task, public UARTReceiverBase
 {
 public:
@@ -73,19 +89,49 @@ public:
         return inst;
     }
 
+    /** @brief Creates the transmit queue and starts the communications task. */
     void InitTask();
 
     // UART RX ISR callback (invoked from USART3_IRQHandler -> Driver::usart3.HandleIRQ_UART)
+    /**
+     * @brief Receives a byte-completion notification from the USART3 driver.
+     * @param errors UART error flags supplied by the receiver driver.
+     */
     void InterruptRxData(uint8_t errors);
 
     // Thread-safe, zero-malloc outbound API for sensor/control tasks
+    /**
+     * @brief Queue load-cell mass for RS485 transmission.
+     * @param nos1Grams First load-cell mass in grams.
+     * @param nos2Grams Second load-cell mass in grams, if available.
+     * @return True when the message was queued; false if the queue is unavailable or full.
+     */
     bool SendLoadCellGrams(int32_t nos1Grams, int32_t nos2Grams = 0);
+
+    /**
+     * @brief Queue thermocouple temperatures for RS485 transmission.
+     * @param tc1C First temperature in degrees Celsius.
+     * @param tc2C Second temperature in degrees Celsius.
+     * @return True when the message was queued; false if the queue is unavailable or full.
+     */
     bool SendTemperatureC(int32_t tc1C, int32_t tc2C);
+
+    /**
+     * @brief Queue system and rocket state for RS485 transmission.
+     * @param sysState Encoded system state.
+     * @param rocketState Encoded rocket state.
+     * @return True when the message was queued; false if the queue is unavailable or full.
+     */
     bool SendSystemState(uint8_t sysState, uint8_t rocketState = 0);
 
 protected:
+    /** @brief Static FreeRTOS entry point forwarding to the singleton instance. */
     static void RunTask(void* pvParams) { CANBusTask::Inst().Run(pvParams); }
+
+    /** @brief Services communications events and outbound messages. */
     void Run(void* pvParams);
+
+    /** @brief Dispatches a received communications-task event. */
     void HandleCommand(Command& cm);
 
 private:
